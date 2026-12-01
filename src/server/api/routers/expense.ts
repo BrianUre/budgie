@@ -1,21 +1,17 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-
-async function requireBudgieAdmin(
-  services: { contributor: { isAdmin: (budgieId: string, userId: string) => Promise<boolean> } },
-  budgieId: string,
-  userId: string
-) {
-  const isAdmin = await services.contributor.isAdmin(budgieId, userId);
-  if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN", message: "Not an admin of this budgie" });
-}
+import { requireBudgiePermission } from "@/server/utils/require-budgie-permission";
 
 export const expenseRouter = createTRPCRouter({
   list: protectedProcedure
     .input(z.object({ budgieId: z.string() }))
     .query(async ({ ctx, input }) => {
-      await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_EXPENSES", "MANAGE_MONTHS"],
+      });
       return ctx.services.expense.listForBudgie(input.budgieId);
     }),
 
@@ -31,7 +27,11 @@ export const expenseRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_EXPENSES"],
+      });
       const destinationId =
         input.destinationId != null && input.destinationId !== ""
           ? input.destinationId
@@ -71,7 +71,11 @@ export const expenseRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_EXPENSES"],
+      });
       await ctx.services.expense.archive(input.expenseId, input.monthId);
       return { ok: true };
     }),

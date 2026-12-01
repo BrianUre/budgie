@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { requireBudgiePermission } from "@/server/utils/require-budgie-permission";
 
 export const contributionRouter = createTRPCRouter({
   listForCost: protectedProcedure
@@ -8,8 +9,11 @@ export const contributionRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const cost = await ctx.services.cost.getById(input.costId);
       if (!cost) throw new TRPCError({ code: "NOT_FOUND" });
-      const isAdmin = await ctx.services.contributor.isAdmin(cost.month.budgieId, ctx.auth.userId);
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: cost.month.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_CONTRIBUTIONS"],
+      });
       return ctx.services.contribution.listForCost(input.costId);
     }),
 
@@ -18,8 +22,11 @@ export const contributionRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const month = await ctx.services.month.getById(input.monthId);
       if (!month) throw new TRPCError({ code: "NOT_FOUND" });
-      const isAdmin = await ctx.services.contributor.isAdmin(month.budgieId, ctx.auth.userId);
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: month.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_CONTRIBUTIONS"],
+      });
       return ctx.services.contribution.listForMonth(input.monthId);
     }),
 
@@ -34,8 +41,11 @@ export const contributionRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const cost = await ctx.services.cost.getById(input.costId);
       if (!cost) throw new TRPCError({ code: "NOT_FOUND" });
-      const isAdmin = await ctx.services.contributor.isAdmin(cost.month.budgieId, ctx.auth.userId);
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: cost.month.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_CONTRIBUTIONS"],
+      });
       return ctx.services.contribution.setAmount(input.contributionId, input.amount);
     }),
 
@@ -50,8 +60,11 @@ export const contributionRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const cost = await ctx.services.cost.getById(input.costId);
       if (!cost) throw new TRPCError({ code: "NOT_FOUND" });
-      const isAdmin = await ctx.services.contributor.isAdmin(cost.month.budgieId, ctx.auth.userId);
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: cost.month.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_CONTRIBUTIONS"],
+      });
       return ctx.services.contribution.upsertAmount(input.costId, input.contributorId, input.amount);
     }),
 });

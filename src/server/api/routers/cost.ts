@@ -3,6 +3,7 @@ import { TRPCError } from "@trpc/server";
 import type { inferRouterOutputs } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { paymentStatusSchema } from "@/types/payment-status";
+import { requireBudgiePermission } from "@/server/utils/require-budgie-permission";
 
 export const costRouter = createTRPCRouter({
   listForMonth: protectedProcedure
@@ -23,11 +24,11 @@ export const costRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const isAdmin = await ctx.services.contributor.isAdmin(
-        input.budgieId,
-        ctx.auth.userId
-      );
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["EDIT_COST_AMOUNTS"],
+      });
 
       return ctx.services.cost.updateAmount(input.costId, input.amount);
     }),
@@ -41,11 +42,11 @@ export const costRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const isAdmin = await ctx.services.contributor.isAdmin(
-        input.budgieId,
-        ctx.auth.userId
-      );
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_EXPENSES"],
+      });
 
       return ctx.services.cost.setActive(input.costId, input.isActive);
     }),
@@ -59,11 +60,11 @@ export const costRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const isAdmin = await ctx.services.contributor.isAdmin(
-        input.budgieId,
-        ctx.auth.userId
-      );
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_EXPENSES"],
+      });
 
       const cost = await ctx.services.cost.getById(input.costId);
       if (!cost || cost.month.budgieId !== input.budgieId)
@@ -94,11 +95,11 @@ export const costRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const isAdmin = await ctx.services.contributor.isAdmin(
-        input.budgieId,
-        ctx.auth.userId
-      );
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_EXPENSES"],
+      });
 
       const cost = await ctx.services.cost.getById(input.costId);
       if (!cost || cost.month.budgieId !== input.budgieId)
@@ -129,11 +130,11 @@ export const costRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const isAdmin = await ctx.services.contributor.isAdmin(
-        input.budgieId,
-        ctx.auth.userId
-      );
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_PAYMENT_STATUS"],
+      });
 
       const cost = await ctx.services.cost.getById(input.costId);
       if (!cost || cost.month.budgieId !== input.budgieId) {
@@ -157,11 +158,11 @@ export const costRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      const isAdmin = await ctx.services.contributor.isAdmin(
-        input.budgieId,
-        ctx.auth.userId
-      );
-      if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN" });
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_EXPENSES"],
+      });
 
       const month = await ctx.services.month.getById(input.monthId);
       if (!month || month.budgieId !== input.budgieId)

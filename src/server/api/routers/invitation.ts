@@ -5,6 +5,7 @@ import {
   protectedProcedure,
   publicProcedure,
 } from "@/server/api/trpc";
+import { requireBudgiePermission } from "@/server/utils/require-budgie-permission";
 
 export const invitationRouter = createTRPCRouter({
   getByToken: publicProcedure
@@ -58,16 +59,11 @@ export const invitationRouter = createTRPCRouter({
   listPendingForBudgie: protectedProcedure
     .input(z.object({ budgieId: z.string() }))
     .query(async ({ ctx, input }) => {
-      const isAdmin = await ctx.services.contributor.isAdmin(
-        input.budgieId,
-        ctx.auth.userId
-      );
-      if (!isAdmin) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Not an admin of this budgie",
-        });
-      }
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["INVITE_CONTRIBUTORS"],
+      });
       return ctx.services.invitation.listPendingForBudgie(input.budgieId);
     }),
 
@@ -109,16 +105,11 @@ export const invitationRouter = createTRPCRouter({
           message: "Budgie not found",
         });
       }
-      const isAdmin = await ctx.services.contributor.isAdmin(
-        input.budgieId,
-        ctx.auth.userId
-      );
-      if (!isAdmin) {
-        throw new TRPCError({
-          code: "FORBIDDEN",
-          message: "Not an admin of this budgie",
-        });
-      }
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["INVITE_CONTRIBUTORS"],
+      });
       let token: string;
       try {
         const result = await ctx.services.invitation.createForBudgie(

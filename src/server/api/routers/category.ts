@@ -2,27 +2,14 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import type { inferRouterOutputs } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { requireBudgiePermission } from "@/server/utils/require-budgie-permission";
 import { categoryColorSchema } from "@/types/category";
 
 type ContributorServices = {
   contributor: {
-    isAdmin: (budgieId: string, userId: string) => Promise<boolean>;
     isContributor: (budgieId: string, userId: string) => Promise<boolean>;
   };
 };
-
-async function requireBudgieAdmin(
-  services: ContributorServices,
-  budgieId: string,
-  userId: string
-) {
-  const isAdmin = await services.contributor.isAdmin(budgieId, userId);
-  if (!isAdmin)
-    throw new TRPCError({
-      code: "FORBIDDEN",
-      message: "Not an admin of this budgie",
-    });
-}
 
 async function requireBudgieContributor(
   services: ContributorServices,
@@ -61,7 +48,11 @@ export const categoryRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_CATEGORIES"],
+      });
       return ctx.services.category.create(
         input.budgieId,
         input.name,
@@ -80,11 +71,11 @@ export const categoryRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const category = await ctx.services.category.getById(input.id);
       if (!category) throw new TRPCError({ code: "NOT_FOUND" });
-      await requireBudgieAdmin(
-        ctx.services,
-        category.budgieId,
-        ctx.auth.userId
-      );
+      await requireBudgiePermission(ctx.services, {
+        budgieId: category.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_CATEGORIES"],
+      });
       const { id, ...data } = input;
       return ctx.services.category.update(id, data);
     }),
@@ -94,11 +85,11 @@ export const categoryRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const category = await ctx.services.category.getById(input.id);
       if (!category) throw new TRPCError({ code: "NOT_FOUND" });
-      await requireBudgieAdmin(
-        ctx.services,
-        category.budgieId,
-        ctx.auth.userId
-      );
+      await requireBudgiePermission(ctx.services, {
+        budgieId: category.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_CATEGORIES"],
+      });
       const costCount = await ctx.services.category.countCostsByCategoryId(
         input.id
       );

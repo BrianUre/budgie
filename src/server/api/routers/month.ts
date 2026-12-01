@@ -1,15 +1,7 @@
 import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-
-async function requireBudgieAdmin(
-  services: { contributor: { isAdmin: (budgieId: string, userId: string) => Promise<boolean> } },
-  budgieId: string,
-  userId: string
-) {
-  const isAdmin = await services.contributor.isAdmin(budgieId, userId);
-  if (!isAdmin) throw new TRPCError({ code: "FORBIDDEN", message: "Not an admin of this budgie" });
-}
+import { requireBudgiePermission } from "@/server/utils/require-budgie-permission";
 
 export const monthRouter = createTRPCRouter({
   list: protectedProcedure
@@ -21,7 +13,11 @@ export const monthRouter = createTRPCRouter({
   getOrCreate: protectedProcedure
     .input(z.object({ budgieId: z.string(), year: z.number(), month: z.number().min(1).max(12) }))
     .mutation(async ({ ctx, input }) => {
-      await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_MONTHS"],
+      });
       const date = new Date(input.year, input.month - 1, 1);
       return ctx.services.month.getOrCreateForBudgie(input.budgieId, date);
     }),
@@ -42,7 +38,11 @@ export const monthRouter = createTRPCRouter({
       })
     )
     .mutation(async ({ ctx, input }) => {
-      await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_MONTHS"],
+      });
       return ctx.services.month.createNextForBudgie(
         input.budgieId,
         input.costOverrides
@@ -52,7 +52,11 @@ export const monthRouter = createTRPCRouter({
   ensureCurrentMonth: protectedProcedure
     .input(z.object({ budgieId: z.string() }))
     .mutation(async ({ ctx, input }) => {
-      await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+      await requireBudgiePermission(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_MONTHS"],
+      });
       return ctx.services.month.ensureCurrentMonthForBudgie(input.budgieId);
     }),
 
@@ -62,7 +66,11 @@ export const monthRouter = createTRPCRouter({
       const month = await ctx.services.month.getById(input.monthId);
       if (!month)
         throw new TRPCError({ code: "NOT_FOUND", message: "Month not found" });
-      await requireBudgieAdmin(ctx.services, month.budgieId, ctx.auth.userId);
+      await requireBudgiePermission(ctx.services, {
+        budgieId: month.budgieId,
+        userId: ctx.auth.userId,
+        permissions: ["MANAGE_MONTHS"],
+      });
       await ctx.services.month.delete(input.monthId);
       return { ok: true };
     }),

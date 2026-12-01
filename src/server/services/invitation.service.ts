@@ -191,14 +191,17 @@ export class InvitationService {
       throw new Error("Invitation not found");
     }
     if (invitation.invitedById !== userId) {
-      const isAdmin = await this.db.contributor.findFirst({
+      const canManageInvitations = await this.db.contributor.findFirst({
         where: {
           budgieId: invitation.budgieId,
           userId,
-          isAdmin: true,
+          OR: [
+            { isAdmin: true },
+            { permissions: { has: "INVITE_CONTRIBUTORS" } },
+          ],
         },
       });
-      if (!isAdmin) {
+      if (!canManageInvitations) {
         throw new Error("Not authorized to cancel this invitation");
       }
     }

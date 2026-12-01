@@ -3,6 +3,7 @@ import {
   currentUtcMonthStart,
   summarizeDashboardCosts,
 } from "../utils/budgie.utils";
+import { hasAnyPermission, NO_ACCESS } from "@/types/contributor-permission";
 
 export class BudgieService {
   constructor(private readonly db: PrismaClient) {}
@@ -21,7 +22,7 @@ export class BudgieService {
         _count: { select: { contributors: true } },
         contributors: {
           where: { userId },
-          select: { isAdmin: true },
+          select: { isAdmin: true, permissions: true },
           take: 1,
         },
         months: {
@@ -47,7 +48,9 @@ export class BudgieService {
       const costs = b.months[0]?.costs ?? [];
       const { currentMonthExpenseTotal, currentMonthPaidPercent } =
         summarizeDashboardCosts(costs);
-      const isAdmin = b.contributors[0]?.isAdmin ?? false;
+      const access = b.contributors[0] ?? NO_ACCESS;
+      const isAdmin = access.isAdmin;
+      const canManageMonths = hasAnyPermission(access, ["MANAGE_MONTHS"]);
       return {
         id: b.id,
         name: b.name,
@@ -55,6 +58,7 @@ export class BudgieService {
         contributorCount: b._count.contributors,
         hasCurrentMonth: b.months.length > 0,
         isAdmin,
+        canManageMonths,
         currentMonthExpenseTotal,
         currentMonthPaidPercent,
       };
