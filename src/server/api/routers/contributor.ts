@@ -2,6 +2,11 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import type { inferRouterOutputs } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import {
+  contributorPermissionSchema,
+  NO_ACCESS,
+  type ContributorAccess,
+} from "@/types/contributor-permission";
 
 async function requireBudgieAdmin(
   services: {
@@ -25,10 +30,38 @@ export const contributorRouter = createTRPCRouter({
       return ctx.services.contributor.listForBudgie(input.budgieId);
     }),
 
-  isAdmin: protectedProcedure
+  myAccess: protectedProcedure
     .input(z.object({ budgieId: z.string() }))
-    .query(async ({ ctx, input }) => {
-      return ctx.services.contributor.isAdmin(input.budgieId, ctx.auth.userId);
+    .query(async ({ ctx, input }): Promise<ContributorAccess> => {
+      const access = await ctx.services.contributor.getAccess(
+        input.budgieId,
+        ctx.auth.userId
+      );
+      return access ?? NO_ACCESS;
+    }),
+
+  updatePermissions: protectedProcedure
+    .input(
+      z.object({
+        budgieId: z.string(),
+        contributorId: z.string(),
+        permissions: z.array(contributorPermissionSchema),
+      })
+    )
+    .mutation(async ({ ctx, input }) => {
+      await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+
+      const contributor = await ctx.services.contributor.getById(
+        input.contributorId
+      );
+      if (!contributor || contributor.budgieId !== input.budgieId) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
+
+      return ctx.services.contributor.updatePermissions(
+        input.contributorId,
+        input.permissions
+      );
     }),
 
   add: protectedProcedure
