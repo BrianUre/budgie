@@ -20,12 +20,16 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { AddContributorDialog } from "@/components/add-contributor-dialog";
+import { ContributorPermissionsDialog } from "@/components/contributor-permissions-dialog";
+import type { ContributorPermission } from "@/types/contributor-permission";
 import { api } from "@/lib/trpc/client";
 import { UserX, X } from "lucide-react";
 
 type ContributorItem = {
   id: string;
   name: string | null;
+  isAdmin: boolean;
+  permissions: readonly ContributorPermission[];
   user?: {
     email?: string | null;
     name?: string | null;
@@ -73,11 +77,13 @@ export function ContributorsList({
   contributors,
   pendingInvitations = [],
   isAdmin,
+  canInvite,
 }: {
   budgieId: string;
   contributors: ContributorItem[];
   pendingInvitations?: PendingInvitationItem[];
   isAdmin: boolean;
+  canInvite: boolean;
 }) {
   const utils = api.useUtils();
   const [removeDialogContributorId, setRemoveDialogContributorId] = useState<
@@ -110,12 +116,13 @@ export function ContributorsList({
             below.
           </CardDescription>
         </div>
-        {isAdmin && (
+        {canInvite && (
           <AddContributorDialog
             budgieId={budgieId}
             contributorEmails={contributors
               .map((c) => c.user?.email)
               .filter((e): e is string => Boolean(e))}
+            canAddEntity={isAdmin}
           />
         )}
       </CardHeader>
@@ -148,6 +155,19 @@ export function ContributorsList({
                 <span className="min-w-0 flex-1 truncate font-medium">
                   {displayName(contributor)}
                 </span>
+                {contributor.isAdmin && (
+                  <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+                    Admin
+                  </span>
+                )}
+                {isAdmin && !contributor.isAdmin && (
+                  <ContributorPermissionsDialog
+                    budgieId={budgieId}
+                    contributorId={contributor.id}
+                    contributorName={displayName(contributor)}
+                    permissions={contributor.permissions}
+                  />
+                )}
                 {isAdmin && (
                   <Dialog
                     open={removeDialogContributorId === contributor.id}
@@ -218,7 +238,7 @@ export function ContributorsList({
         </ul>
         </section>
 
-        {isAdmin && (
+        {canInvite && (
           <section>
             <h3 className="mb-2 text-sm font-medium text-muted-foreground">
               Pending invitations

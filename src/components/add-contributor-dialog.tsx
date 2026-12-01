@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Plus, X } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 type AddMode = "person" | "entity";
 
@@ -39,9 +40,12 @@ function invitationInitials(inv: {
 export function AddContributorDialog({
   budgieId,
   contributorEmails = [],
+  canAddEntity,
 }: {
   budgieId: string;
   contributorEmails?: string[];
+  /** Adding symbolic entities stays admin-only; inviting can be delegated. */
+  canAddEntity: boolean;
 }) {
   const utils = api.useUtils();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -151,9 +155,16 @@ export function AddContributorDialog({
           defaultValue="person"
           className="w-full"
         >
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList
+            className={cn(
+              "grid w-full",
+              canAddEntity ? "grid-cols-2" : "grid-cols-1"
+            )}
+          >
             <TabsTrigger value="person">Invite somebody</TabsTrigger>
-            <TabsTrigger value="entity">Add entity</TabsTrigger>
+            {canAddEntity && (
+              <TabsTrigger value="entity">Add entity</TabsTrigger>
+            )}
           </TabsList>
           <TabsContent value="person" className="mt-4 space-y-4">
             <div className="grid gap-2">

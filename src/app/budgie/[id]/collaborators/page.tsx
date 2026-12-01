@@ -5,11 +5,13 @@ import { useBudgieDetail } from "../budgie-detail-context";
 import { api } from "@/lib/trpc/client";
 
 export default function CollaboratorsTabPage() {
-  const { budgieId, isAdmin, contributorsWithSessionFirst } = useBudgieDetail();
+  const { budgieId, isAdmin, can, contributorsWithSessionFirst } =
+    useBudgieDetail();
+  const canInvite = can("INVITE_CONTRIBUTORS");
   const { data: pendingInvitations = [] } =
     api.invitation.listPendingForBudgie.useQuery(
       { budgieId },
-      { enabled: !!budgieId }
+      { enabled: !!budgieId && canInvite }
     );
 
   return (
@@ -18,6 +20,8 @@ export default function CollaboratorsTabPage() {
       contributors={contributorsWithSessionFirst.map((c) => ({
         id: c.id,
         name: c.name,
+        isAdmin: c.isAdmin,
+        permissions: c.permissions,
         user: c.user
           ? {
               email: c.user.email,
@@ -28,6 +32,7 @@ export default function CollaboratorsTabPage() {
       }))}
       pendingInvitations={pendingInvitations}
       isAdmin={isAdmin}
+      canInvite={canInvite}
     />
   );
 }
