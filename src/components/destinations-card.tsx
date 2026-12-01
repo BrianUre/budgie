@@ -43,11 +43,11 @@ const TYPE_LABELS: Record<DestinationType, string> = {
 
 export function DestinationsCard({
   budgieId,
-  isAdmin,
+  canManageDestinations,
   destinations,
 }: {
   budgieId: string;
-  isAdmin: boolean;
+  canManageDestinations: boolean;
   destinations: Destination[];
 }) {
   const utils = api.useUtils();
@@ -114,7 +114,7 @@ export function DestinationsCard({
             Destinations can be assigned to costs for payment tracking.
           </CardDescription>
         </div>
-        {isAdmin && (
+        {canManageDestinations && (
           <AddDestinationDialog budgieId={budgieId} />
         )}
       </CardHeader>
@@ -122,7 +122,7 @@ export function DestinationsCard({
         {destinations.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             No destinations yet.
-            {isAdmin && " Open Manage destinations to add one."}
+            {canManageDestinations && " Open Manage destinations to add one."}
           </p>
         ) : (
           <ul className="space-y-2">
@@ -240,7 +240,7 @@ export function DestinationsCard({
                           )}
                       </p>
                     </div>
-                    {isAdmin && (
+                    {canManageDestinations && (
                       <div className="flex gap-1">
                         <Button
                           type="button"

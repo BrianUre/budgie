@@ -80,7 +80,7 @@ export function DashboardClient() {
                 id={budgie.id}
                 contributorCount={budgie.contributorCount}
                 hasCurrentMonth={budgie.hasCurrentMonth}
-                isAdmin={budgie.isAdmin}
+                canManageMonths={budgie.canManageMonths}
                 currency={budgie.currency}
                 currentMonthExpenseTotal={budgie.currentMonthExpenseTotal}
                 currentMonthPaidPercent={budgie.currentMonthPaidPercent}
@@ -122,7 +122,7 @@ function BudgieCard({
   id,
   contributorCount,
   hasCurrentMonth,
-  isAdmin,
+  canManageMonths,
   currency,
   currentMonthExpenseTotal,
   currentMonthPaidPercent,
@@ -131,7 +131,7 @@ function BudgieCard({
   id: string;
   contributorCount: number;
   hasCurrentMonth: boolean;
-  isAdmin: boolean;
+  canManageMonths: boolean;
   currency: string;
   currentMonthExpenseTotal: number;
   currentMonthPaidPercent: number;
@@ -157,7 +157,7 @@ function BudgieCard({
               </span>
               <span className="tabular-nums">{currentMonthPaidPercent}%</span>
             </>
-          ) : isAdmin ? (
+          ) : canManageMonths ? (
             <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-3 sm:flex-initial">
               <p className="text-sm text-muted-foreground">No active month</p>
               <div className="pointer-events-auto">
@@ -166,7 +166,7 @@ function BudgieCard({
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No active month. Only an admin can start this month.
+              No active month. Ask an admin to start this month.
             </p>
           )}
         </div>

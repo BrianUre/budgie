@@ -4,12 +4,12 @@ import { DestinationsCard } from "@/components/destinations-card";
 import { useBudgieDetail } from "../budgie-detail-context";
 
 export default function DestinationsTabPage() {
-  const { budgieId, isAdmin, destinations } = useBudgieDetail();
+  const { budgieId, can, destinations } = useBudgieDetail();
 
   return (
     <DestinationsCard
       budgieId={budgieId}
-      isAdmin={isAdmin}
+      canManageDestinations={can("MANAGE_DESTINATIONS")}
       destinations={destinations}
     />
   );

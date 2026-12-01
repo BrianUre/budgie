@@ -33,7 +33,8 @@ import type { Currency } from "@/types/currency";
 
 export type ExpensesTableMeta = {
   costMutation: ReturnType<typeof api.cost.updateAmount.useMutation>;
-  isAdmin: boolean;
+  canEditCostAmounts: boolean;
+  canManageContributions: boolean;
   budgieId: string;
   selectedMonthId: string;
   currentUserId: string | null;
@@ -106,14 +107,16 @@ function ExpensesTableFooter({
 export function ExpensesTable({
   costs,
   contributors,
-  isAdmin,
+  canEditCostAmounts,
+  canManageContributions,
   budgieId,
   selectedMonthId,
   currentUserId,
 }: {
   costs: CostListForMonth;
   contributors: ExpensesTableContributor[];
-  isAdmin: boolean;
+  canEditCostAmounts: boolean;
+  canManageContributions: boolean;
   budgieId: string;
   selectedMonthId: string;
   currentUserId?: string | null;
@@ -142,7 +145,8 @@ export function ExpensesTable({
       buildExpensesTableColumns({
         columnHelper,
         costMutation,
-        isAdmin,
+        canEditCostAmounts,
+        canManageContributions,
         budgieId,
         selectedMonthId,
         currentUserId: currentUserId ?? null,
@@ -151,7 +155,8 @@ export function ExpensesTable({
       }),
     [
       contributors,
-      isAdmin,
+      canEditCostAmounts,
+      canManageContributions,
       budgieId,
       selectedMonthId,
       currentUserId,

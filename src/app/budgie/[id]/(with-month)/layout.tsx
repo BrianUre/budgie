@@ -14,7 +14,7 @@ export default function WithMonthLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { budgieId, isAdmin, selectedMonthId, setSelectedMonthId } =
+  const { budgieId, can, selectedMonthId, setSelectedMonthId } =
     useBudgieDetail();
 
   return (
@@ -23,7 +23,7 @@ export default function WithMonthLayout({
         budgieId={budgieId}
         selectedMonthId={selectedMonthId}
         onSelectMonth={setSelectedMonthId}
-        isAdmin={isAdmin}
+        canManageMonths={can("MANAGE_MONTHS")}
       />
       <Separator />
       {children}

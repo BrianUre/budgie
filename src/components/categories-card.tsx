@@ -30,11 +30,11 @@ import { Pencil, Trash2 } from "lucide-react";
 
 export function CategoriesCard({
   budgieId,
-  isAdmin,
+  canManageCategories,
   categories,
 }: {
   budgieId: string;
-  isAdmin: boolean;
+  canManageCategories: boolean;
   categories: Category[];
 }) {
   const utils = api.useUtils();
@@ -90,13 +90,13 @@ export function CategoriesCard({
             view.
           </CardDescription>
         </div>
-        {isAdmin && <AddCategoryDialog budgieId={budgieId} />}
+        {canManageCategories && <AddCategoryDialog budgieId={budgieId} />}
       </CardHeader>
       <CardContent>
         {categories.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             No categories yet.
-            {isAdmin && " Add one to start grouping your costs."}
+            {canManageCategories && " Add one to start grouping your costs."}
           </p>
         ) : (
           <ul className="space-y-2">
@@ -152,7 +152,7 @@ export function CategoriesCard({
                       />
                       <p className="font-medium">{category.name ?? "—"}</p>
                     </div>
-                    {isAdmin && (
+                    {canManageCategories && (
                       <div className="flex gap-1">
                         <Button
                           type="button"

@@ -22,7 +22,9 @@ type Contributor = {
 export function ExpensesView({
   budgieId,
   selectedMonthId,
-  isAdmin,
+  canManageExpenses,
+  canEditCostAmounts,
+  canManageContributions,
   contributors,
   currentUserId,
   className,
@@ -30,7 +32,9 @@ export function ExpensesView({
 }: {
   budgieId: string;
   selectedMonthId: string | null;
-  isAdmin: boolean;
+  canManageExpenses: boolean;
+  canEditCostAmounts: boolean;
+  canManageContributions: boolean;
   contributors: Contributor[];
   currentUserId?: string | null;
   className?: string;
@@ -65,7 +69,7 @@ export function ExpensesView({
             <CardTitle className="text-base sm:text-2xl font-zain font-medium">Expenses</CardTitle>
           </div>
 
-          {isAdmin && (
+          {canManageExpenses && (
             <ManageExpensesDialog
               budgieId={budgieId}
               selectedMonthId={selectedMonthId}
@@ -76,7 +80,8 @@ export function ExpensesView({
           <ExpensesTable
             costs={activeCosts}
             contributors={contributors}
-            isAdmin={isAdmin}
+            canEditCostAmounts={canEditCostAmounts}
+            canManageContributions={canManageContributions}
             budgieId={budgieId}
             selectedMonthId={selectedMonthId}
             currentUserId={currentUserId}

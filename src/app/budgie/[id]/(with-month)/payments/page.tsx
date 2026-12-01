@@ -8,6 +8,7 @@ import { useBudgieDetail } from "../../budgie-detail-context";
 export default function PaymentsTabPage() {
   const {
     isAdmin,
+    can,
     budgieId,
     selectedMonthId,
     contributorsWithSessionFirst,
@@ -39,6 +40,7 @@ export default function PaymentsTabPage() {
       budgieId={budgieId}
       monthId={selectedMonthId!}
       isAdmin={isAdmin}
+      canManagePaymentStatus={can("MANAGE_PAYMENT_STATUS")}
       isLoading={isLoadingCosts}
     />
   );

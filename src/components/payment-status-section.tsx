@@ -38,7 +38,7 @@ interface PaymentStatusSectionProps {
   /** Costs for the selected month, used to render name, destination, amount, and status. */
   costs: CostListForMonthItem[];
   selectedContributorId?: string | null;
-  isAdmin: boolean;
+  canManagePaymentStatus: boolean;
   budgieId: string;
   monthId: string;
   /** True while costs are being fetched; the table body renders skeleton rows. */
@@ -104,7 +104,7 @@ function PaymentStatusSkeletonRows() {
 export function PaymentStatusSection({
   costs,
   selectedContributorId,
-  isAdmin,
+  canManagePaymentStatus,
   budgieId,
   monthId,
   isLoading = false,
@@ -139,13 +139,13 @@ export function PaymentStatusSection({
     () =>
       buildPaymentStatusColumns({
         columnHelper,
-        isAdmin,
+        canManagePaymentStatus,
         budgieId,
         selectedContributorId,
         updateStatusMutation,
         currency,
       }),
-    [columnHelper, isAdmin, budgieId, selectedContributorId, updateStatusMutation, currency]
+    [columnHelper, canManagePaymentStatus, budgieId, selectedContributorId, updateStatusMutation, currency]
   );
 
   const table = useReactTable({

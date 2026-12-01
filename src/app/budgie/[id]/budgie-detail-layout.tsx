@@ -13,6 +13,11 @@ import {
   type BudgieDetailContextValue,
 } from "./budgie-detail-context";
 import type { Currency } from "@/types/currency";
+import {
+  hasAnyPermission,
+  NO_ACCESS,
+  type ContributorPermission,
+} from "@/types/contributor-permission";
 
 export function BudgieDetailLayout({
   children,
@@ -37,7 +42,7 @@ export function BudgieDetailLayout({
     { budgieId: id },
     { enabled: !!id && !!budgie }
   );
-  const { data: isAdmin = false } = api.contributor.isAdmin.useQuery(
+  const { data: access = NO_ACCESS } = api.contributor.myAccess.useQuery(
     { budgieId: id },
     { enabled: !!id && !!budgie }
   );
@@ -95,7 +100,9 @@ export function BudgieDetailLayout({
     budgieId: id,
     budgie: { name: budgie.name },
     currency: budgie.currency as Currency,
-    isAdmin,
+    isAdmin: access.isAdmin,
+    can: (permission: ContributorPermission) =>
+      hasAnyPermission(access, [permission]),
     contributors,
     contributorsWithSessionFirst,
     destinations,

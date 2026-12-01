@@ -8,7 +8,7 @@ export default function ExpensesTabPage() {
   const {
     budgieId,
     selectedMonthId,
-    isAdmin,
+    can,
     contributorsWithSessionFirst,
     userId,
   } = useBudgieDetail();
@@ -22,7 +22,9 @@ export default function ExpensesTabPage() {
     <ExpensesView
       budgieId={budgieId}
       selectedMonthId={selectedMonthId}
-      isAdmin={isAdmin}
+      canManageExpenses={can("MANAGE_EXPENSES")}
+      canEditCostAmounts={can("EDIT_COST_AMOUNTS")}
+      canManageContributions={can("MANAGE_CONTRIBUTIONS")}
       contributors={contributorsWithSessionFirst}
       currentUserId={userId}
       costsForMonth={costsForMonth}

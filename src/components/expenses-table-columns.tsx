@@ -32,7 +32,8 @@ export type ExpensesTableColumnsDeps = {
     }) => Promise<unknown>;
     isPending: boolean;
   };
-  isAdmin: boolean;
+  canEditCostAmounts: boolean;
+  canManageContributions: boolean;
   budgieId: string;
   selectedMonthId: string;
   currentUserId: string | null;
@@ -46,7 +47,8 @@ export function buildExpensesTableColumns(
   const {
     columnHelper,
     costMutation,
-    isAdmin,
+    canEditCostAmounts,
+    canManageContributions,
     budgieId,
     selectedMonthId,
     currentUserId,
@@ -67,7 +69,8 @@ export function buildExpensesTableColumns(
 
   const sharedMeta = {
     costMutation,
-    isAdmin,
+    canEditCostAmounts,
+    canManageContributions,
     budgieId,
     selectedMonthId,
     currentUserId,
@@ -92,7 +95,7 @@ export function buildExpensesTableColumns(
       const showDiff = Math.abs(diff) >= 0.005;
       return (
         <div className="relative">
-          {meta.isAdmin ? (
+          {meta.canEditCostAmounts ? (
             <CostAmountEdit
               value={amount}
               onSave={(v) =>
@@ -152,7 +155,7 @@ export function buildExpensesTableColumns(
               costId={row.original.id}
               contributorId={meta.contributor.id}
               contribution={contribution}
-              isAdmin={meta.isAdmin}
+              canManageContributions={meta.canManageContributions}
               monthId={meta.selectedMonthId}
               budgieId={meta.budgieId}
               isCurrentUser={meta.isCurrentUser}

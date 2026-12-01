@@ -36,6 +36,7 @@ interface PaymentsPanelProps {
   budgieId: string;
   monthId: string;
   isAdmin: boolean;
+  canManagePaymentStatus: boolean;
   /** True while the month's costs are being fetched; amounts render as skeletons. */
   isLoading?: boolean;
   className?: string;
@@ -59,6 +60,7 @@ export function PaymentsPanel({
   budgieId,
   monthId,
   isAdmin,
+  canManagePaymentStatus,
   isLoading = false,
   className,
 }: PaymentsPanelProps) {
@@ -391,7 +393,7 @@ export function PaymentsPanel({
         <PaymentStatusSection
           costs={filteredCosts}
           selectedContributorId={selectedContributorId}
-          isAdmin={isAdmin}
+          canManagePaymentStatus={canManagePaymentStatus}
           budgieId={budgieId}
           monthId={monthId}
           isLoading={isLoading}

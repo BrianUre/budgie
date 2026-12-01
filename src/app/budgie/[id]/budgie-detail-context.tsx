@@ -5,6 +5,7 @@ import type { CategoryListItem } from "@/server/api/routers/category";
 import type { ContributorListItem } from "@/server/api/routers/contributor";
 import type { DestinationListItem } from "@/server/api/routers/destination";
 import type { Currency } from "@/types/currency";
+import type { ContributorPermission } from "@/types/contributor-permission";
 
 export type Destination = DestinationListItem;
 export type Category = CategoryListItem;
@@ -14,6 +15,8 @@ export type BudgieDetailContextValue = {
   budgie: { name: string };
   currency: Currency;
   isAdmin: boolean;
+  /** True for admins, or when the current user was granted the permission. */
+  can: (permission: ContributorPermission) => boolean;
   contributors: ContributorListItem[];
   contributorsWithSessionFirst: ContributorListItem[];
   destinations: Destination[];

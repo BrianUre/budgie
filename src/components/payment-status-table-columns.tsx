@@ -17,7 +17,7 @@ export type PaymentStatusRow = CostListForMonthItem;
 
 export type PaymentStatusColumnsDependencies = {
   columnHelper: ReturnType<typeof createColumnHelper<PaymentStatusRow>>;
-  isAdmin: boolean;
+  canManagePaymentStatus: boolean;
   budgieId: string;
   /**
    * When set, the amount column shows this contributor's share of each cost
@@ -114,7 +114,7 @@ export function buildPaymentStatusColumns(
 ): ColumnDef<PaymentStatusRow, unknown>[] {
   const {
     columnHelper,
-    isAdmin,
+    canManagePaymentStatus,
     budgieId,
     selectedContributorId,
     updateStatusMutation,
@@ -198,9 +198,9 @@ export function buildPaymentStatusColumns(
             (row.original.paymentStatus?.status ??
               DEFAULT_PAYMENT_STATUS) as PaymentStatusType
           }
-          disabled={!isAdmin}
+          disabled={!canManagePaymentStatus}
           onChange={(nextStatus) => {
-            if (!isAdmin) return;
+            if (!canManagePaymentStatus) return;
             updateStatusMutation.mutate({
               costId: row.original.id,
               status: nextStatus,

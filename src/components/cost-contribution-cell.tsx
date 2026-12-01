@@ -12,7 +12,7 @@ export function CostContributionCell({
   costId,
   contributorId,
   contribution,
-  isAdmin,
+  canManageContributions,
   monthId,
   budgieId,
   isCurrentUser,
@@ -20,7 +20,7 @@ export function CostContributionCell({
   costId: string;
   contributorId: string;
   contribution: CostRow["contributions"][number] | undefined;
-  isAdmin: boolean;
+  canManageContributions: boolean;
   monthId: string;
   budgieId: string;
   isCurrentUser?: boolean;
@@ -112,7 +112,7 @@ export function CostContributionCell({
     }
   };
 
-  if (isAdmin && editing) {
+  if (canManageContributions && editing) {
     return (
       <Input
         type="number"
@@ -128,7 +128,7 @@ export function CostContributionCell({
     );
   }
 
-  return isAdmin ? (
+  return canManageContributions ? (
     <button
       type="button"
       className={cn(

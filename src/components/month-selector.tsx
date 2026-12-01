@@ -38,7 +38,7 @@ export type MonthSelectorContentProps = {
   months: { id: string; date: Date | string }[];
   selectedMonthId: string | null;
   onSelectMonth: (id: string) => void;
-  isAdmin: boolean;
+  canManageMonths: boolean;
 };
 
 function MonthSelectorDesktop({
@@ -46,7 +46,7 @@ function MonthSelectorDesktop({
   months,
   selectedMonthId,
   onSelectMonth,
-  isAdmin,
+  canManageMonths,
 }: MonthSelectorContentProps) {
   const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
 
@@ -84,7 +84,7 @@ function MonthSelectorDesktop({
                     />
                     {formatMonth(new Date(month.date))}
                   </span>
-                  {isAdmin && (
+                  {canManageMonths && (
                     <DeleteMonthDialog
                       monthId={month.id}
                       monthLabel={formatMonth(new Date(month.date))}
@@ -104,7 +104,7 @@ function MonthSelectorDesktop({
         </CardContent>
       </div>
       <div className="flex items-center justify-center p-0">
-        {isAdmin && (
+        {canManageMonths && (
           <CreateNextMonthDialog
             budgieId={budgieId}
             onSuccess={(newMonthId) => onSelectMonth(newMonthId)}
@@ -120,7 +120,7 @@ function MonthSelectorMobile({
   months,
   selectedMonthId,
   onSelectMonth,
-  isAdmin,
+  canManageMonths,
 }: MonthSelectorContentProps) {
   const [open, setOpen] = useState(false);
   const selectedMonth = months.find((m) => m.id === selectedMonthId);
@@ -145,7 +145,7 @@ function MonthSelectorMobile({
             <DrawerTitle className="text-base sm:text-2xl">
               Select month
             </DrawerTitle>
-            {isAdmin && (
+            {canManageMonths && (
               <CreateNextMonthDialog
                 budgieId={budgieId}
                 onSuccess={(newMonthId) => {
@@ -172,7 +172,7 @@ function MonthSelectorMobile({
                   <span className="font-medium">
                     {formatMonth(new Date(month.date))}
                   </span>
-                  {isAdmin && (
+                  {canManageMonths && (
                     <DeleteMonthDialog
                       monthId={month.id}
                       monthLabel={formatMonth(new Date(month.date))}
@@ -196,12 +196,12 @@ export function MonthSelector({
   budgieId,
   selectedMonthId,
   onSelectMonth,
-  isAdmin = false,
+  canManageMonths = false,
 }: {
   budgieId: string;
   selectedMonthId: string | null;
   onSelectMonth: (id: string) => void;
-  isAdmin?: boolean;
+  canManageMonths?: boolean;
 }) {
   const isMobile = useIsMobile();
   const { data: months = [] } = api.month.list.useQuery(
@@ -239,7 +239,7 @@ export function MonthSelector({
     months,
     selectedMonthId,
     onSelectMonth,
-    isAdmin,
+    canManageMonths,
   };
 
   return isMobile ? (
