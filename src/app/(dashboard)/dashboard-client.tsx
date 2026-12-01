@@ -14,11 +14,14 @@ import {
 } from "@/components/ui/card";
 import { CreateBudgieDialog } from "@/components/create-budgie-dialog";
 import { CreateCurrentMonthDialog } from "@/components/create-current-month-dialog";
+import { useDevAccessOverride } from "@/hooks/use-dev-access-override";
 import { formatMoney } from "@/lib/utils";
+import { hasAnyPermission } from "@/types/contributor-permission";
 import { Plus, User } from "lucide-react";
 
 export function DashboardClient() {
   const { isSignedIn, isLoaded } = useAuth();
+  const { override: accessOverride } = useDevAccessOverride();
   const {
     data: budgies,
     isLoading,
@@ -80,7 +83,11 @@ export function DashboardClient() {
                 id={budgie.id}
                 contributorCount={budgie.contributorCount}
                 hasCurrentMonth={budgie.hasCurrentMonth}
-                canManageMonths={budgie.canManageMonths}
+                canManageMonths={
+                  accessOverride === null
+                    ? budgie.canManageMonths
+                    : hasAnyPermission(accessOverride, ["MANAGE_MONTHS"])
+                }
                 currency={budgie.currency}
                 currentMonthExpenseTotal={budgie.currentMonthExpenseTotal}
                 currentMonthPaidPercent={budgie.currentMonthPaidPercent}

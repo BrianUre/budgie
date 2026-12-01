@@ -8,6 +8,7 @@ import { RedirectToSignIn } from "@clerk/nextjs";
 import { api } from "@/lib/trpc/client";
 import { Button } from "@/components/ui/button";
 import { BudgieTabs } from "@/components/budgie-tabs";
+import { useDevAccessOverride } from "@/hooks/use-dev-access-override";
 import { ArrowLeft } from "lucide-react";
 import {
   BudgieDetailProvider,
@@ -44,12 +45,14 @@ export function BudgieDetailLayout({
     { enabled: !!id && !!budgie }
   );
   const {
-    data: access = NO_ACCESS,
+    data: realAccess = NO_ACCESS,
     isLoading: accessLoading,
   } = api.contributor.myAccess.useQuery(
     { budgieId: id },
     { enabled: !!id && !!budgie }
   );
+  const { override: accessOverride } = useDevAccessOverride();
+  const access = accessOverride ?? realAccess;
   const { data: destinations = [] } = api.destination.list.useQuery(
     { budgieId: id },
     { enabled: !!id }
