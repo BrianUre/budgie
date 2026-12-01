@@ -7,6 +7,7 @@ import { useAuth } from "@clerk/nextjs";
 import { RedirectToSignIn } from "@clerk/nextjs";
 import { api } from "@/lib/trpc/client";
 import { Button } from "@/components/ui/button";
+import { BudgieTabs } from "@/components/budgie-tabs";
 import { ArrowLeft } from "lucide-react";
 import {
   BudgieDetailProvider,
@@ -122,12 +123,16 @@ export function BudgieDetailLayout({
                 <ArrowLeft className="h-4 w-4" />
               </Button>
             </Link>
-            <h1 className="text-base sm:text-lg text-tertiary font-atma">
+            <h1 className="shrink-0 text-base sm:text-lg text-tertiary font-atma">
               <span className="font-semibold text-primary font-atma">
                 Budgie:
               </span>{" "}
               {budgie.name}
             </h1>
+            <BudgieTabs
+              budgieId={id}
+              className="ml-auto min-w-0"
+            />
           </div>
 
           {children}
