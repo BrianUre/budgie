@@ -136,6 +136,7 @@ export function BudgieDetailLayout({
             </h1>
             <BudgieTabs
               budgieId={id}
+              isAdmin={access.isAdmin}
               className="ml-auto min-w-0"
             />
           </div>

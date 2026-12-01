@@ -4,15 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const BUDGIE_TABS = [
-  { segment: "payments", label: "Payments" },
-  { segment: "expenses", label: "Expenses" },
-  { segment: "statistics", label: "Statistics" },
-  { segment: "destinations", label: "Destinations" },
-  { segment: "categories", label: "Categories" },
-  { segment: "collaborators", label: "Contributors" },
-  { segment: "settings", label: "Settings" },
-] as const;
+const BUDGIE_TABS: readonly {
+  segment: string;
+  label: string;
+  isAdminOnly: boolean;
+}[] = [
+  { segment: "payments", label: "Payments", isAdminOnly: false },
+  { segment: "expenses", label: "Expenses", isAdminOnly: false },
+  { segment: "statistics", label: "Statistics", isAdminOnly: false },
+  { segment: "destinations", label: "Destinations", isAdminOnly: false },
+  { segment: "categories", label: "Categories", isAdminOnly: false },
+  { segment: "collaborators", label: "Contributors", isAdminOnly: false },
+  { segment: "settings", label: "Settings", isAdminOnly: true },
+];
 
 const DEFAULT_SEGMENT = "payments";
 
@@ -22,6 +26,8 @@ const DEFAULT_SEGMENT = "payments";
 interface BudgieTabsProps {
   /** Budgie whose sections the tabs link to. */
   budgieId: string;
+  /** Whether the viewer is an admin; admin-only tabs are hidden otherwise. */
+  isAdmin: boolean;
   /** Extra classes forwarded to the tab bar. */
   className?: string;
 }
@@ -31,7 +37,7 @@ interface BudgieTabsProps {
  * `/budgie/[id]/`; the active tab is derived from the current path. Scrolls
  * horizontally when the tabs don't fit.
  */
-export function BudgieTabs({ budgieId, className }: BudgieTabsProps) {
+export function BudgieTabs({ budgieId, isAdmin, className }: BudgieTabsProps) {
   const pathname = usePathname();
   const basePath = `/budgie/${budgieId}`;
   const currentSegment =
@@ -43,7 +49,7 @@ export function BudgieTabs({ budgieId, className }: BudgieTabsProps) {
       className={cn("overflow-x-auto", className)}
     >
       <ul className="flex min-w-max items-center gap-1">
-        {BUDGIE_TABS.map(({ segment, label }) => {
+        {BUDGIE_TABS.filter((tab) => isAdmin || !tab.isAdminOnly).map(({ segment, label }) => {
           const isActive = currentSegment === segment;
           return (
             <li key={segment}>
