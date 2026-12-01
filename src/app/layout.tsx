@@ -3,6 +3,7 @@ import { Atma, Inter, Shadows_Into_Light, Zain } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { TRPCReactProvider } from "@/lib/trpc/react";
 import { Navbar } from "@/components/navbar";
+import { DevAccessOverrideProvider } from "@/hooks/use-dev-access-override";
 import "@/styles/globals.css";
 
 const inter = Inter({ subsets: ["latin"] });
@@ -39,8 +40,10 @@ export default function RootLayout({
     <ClerkProvider>
       <html lang="en">
         <body className={`${inter.className} ${atma.variable} ${shadowsIntoLight.variable} ${zain.variable}`}>
-          <Navbar />
-          <TRPCReactProvider>{children}</TRPCReactProvider>
+          <DevAccessOverrideProvider>
+            <Navbar />
+            <TRPCReactProvider>{children}</TRPCReactProvider>
+          </DevAccessOverrideProvider>
         </body>
       </html>
     </ClerkProvider>
