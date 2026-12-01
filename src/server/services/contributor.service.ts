@@ -1,5 +1,9 @@
 import type { PrismaClient } from "@prisma/client";
 import { Decimal } from "@prisma/client/runtime/library";
+import type {
+  ContributorAccess,
+  ContributorPermission,
+} from "@/types/contributor-permission";
 
 export class ContributorService {
   constructor(private readonly db: PrismaClient) {}
@@ -67,6 +71,28 @@ export class ContributorService {
       where: { budgieId, userId, isAdmin: true },
     });
     return !!contributor;
+  }
+
+  /** Returns null when the user is not a contributor of the budgie. */
+  async getAccess(
+    budgieId: string,
+    userId: string
+  ): Promise<ContributorAccess | null> {
+    const contributor = await this.db.contributor.findFirst({
+      where: { budgieId, userId },
+      select: { isAdmin: true, permissions: true },
+    });
+    return contributor;
+  }
+
+  async updatePermissions(
+    contributorId: string,
+    permissions: ContributorPermission[]
+  ) {
+    return this.db.contributor.update({
+      where: { id: contributorId },
+      data: { permissions: Array.from(new Set(permissions)) },
+    });
   }
 
   async isContributor(budgieId: string, userId: string): Promise<boolean> {
