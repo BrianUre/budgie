@@ -119,12 +119,26 @@ model CostCategory {
   @@map("cost_categories")
 }
 
+/// Granular rights an admin can grant to a non-admin contributor. Admins
+/// implicitly hold every permission, so their list is ignored.
+enum ContributorPermission {
+  EDIT_COST_AMOUNTS
+  MANAGE_EXPENSES
+  MANAGE_CONTRIBUTIONS
+  MANAGE_PAYMENT_STATUS
+  MANAGE_MONTHS
+  MANAGE_CATEGORIES
+  MANAGE_DESTINATIONS
+  INVITE_CONTRIBUTORS
+}
+
 model Contributor {
-  id        String   @id @default(uuid())
-  budgieId  String
-  name      String
-  isAdmin   Boolean  @default(false)
-  userId    String?
+  id          String                  @id @default(uuid())
+  budgieId    String
+  name        String
+  isAdmin     Boolean                 @default(false)
+  permissions ContributorPermission[] @default([])
+  userId      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

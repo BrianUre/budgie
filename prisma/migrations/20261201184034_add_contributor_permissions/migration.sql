@@ -1,0 +1,5 @@
+-- CreateEnum
+CREATE TYPE "ContributorPermission" AS ENUM ('EDIT_COST_AMOUNTS', 'MANAGE_EXPENSES', 'MANAGE_CONTRIBUTIONS', 'MANAGE_PAYMENT_STATUS', 'MANAGE_MONTHS', 'MANAGE_CATEGORIES', 'MANAGE_DESTINATIONS', 'INVITE_CONTRIBUTORS');
+
+-- AlterTable
+ALTER TABLE "contributors" ADD COLUMN     "permissions" "ContributorPermission"[] DEFAULT ARRAY[]::"ContributorPermission"[];
