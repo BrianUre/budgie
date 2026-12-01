@@ -46,6 +46,11 @@ export const contributionRouter = createTRPCRouter({
         userId: ctx.auth.userId,
         permissions: ["MANAGE_CONTRIBUTIONS"],
       });
+      const contribution = await ctx.services.contribution.getById(
+        input.contributionId
+      );
+      if (!contribution || contribution.costId !== input.costId)
+        throw new TRPCError({ code: "NOT_FOUND" });
       return ctx.services.contribution.setAmount(input.contributionId, input.amount);
     }),
 
@@ -65,6 +70,11 @@ export const contributionRouter = createTRPCRouter({
         userId: ctx.auth.userId,
         permissions: ["MANAGE_CONTRIBUTIONS"],
       });
+      const contributor = await ctx.services.contributor.getById(
+        input.contributorId
+      );
+      if (!contributor || contributor.budgieId !== cost.month.budgieId)
+        throw new TRPCError({ code: "NOT_FOUND" });
       return ctx.services.contribution.upsertAmount(input.costId, input.contributorId, input.amount);
     }),
 });

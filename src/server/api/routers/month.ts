@@ -2,11 +2,16 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { requireBudgiePermission } from "@/server/utils/require-budgie-permission";
+import { requireBudgieContributor } from "@/server/utils/require-budgie-contributor";
 
 export const monthRouter = createTRPCRouter({
   list: protectedProcedure
     .input(z.object({ budgieId: z.string() }))
     .query(async ({ ctx, input }) => {
+      await requireBudgieContributor(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+      });
       return ctx.services.month.listForBudgie(input.budgieId);
     }),
 

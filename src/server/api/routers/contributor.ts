@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import type { inferRouterOutputs } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { requireBudgieContributor } from "@/server/utils/require-budgie-contributor";
 import {
   contributorPermissionSchema,
   NO_ACCESS,
@@ -27,6 +28,10 @@ export const contributorRouter = createTRPCRouter({
   list: protectedProcedure
     .input(z.object({ budgieId: z.string() }))
     .query(async ({ ctx, input }) => {
+      await requireBudgieContributor(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+      });
       return ctx.services.contributor.listForBudgie(input.budgieId);
     }),
 
@@ -87,6 +92,13 @@ export const contributorRouter = createTRPCRouter({
     .input(z.object({ budgieId: z.string(), contributorId: z.string() }))
     .mutation(async ({ ctx, input }) => {
       await requireBudgieAdmin(ctx.services, input.budgieId, ctx.auth.userId);
+
+      const contributor = await ctx.services.contributor.getById(
+        input.contributorId
+      );
+      if (!contributor || contributor.budgieId !== input.budgieId) {
+        throw new TRPCError({ code: "NOT_FOUND" });
+      }
 
       return ctx.services.contributor.delete(input.contributorId);
     }),

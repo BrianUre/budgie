@@ -4,13 +4,20 @@ import type { inferRouterOutputs } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { paymentStatusSchema } from "@/types/payment-status";
 import { requireBudgiePermission } from "@/server/utils/require-budgie-permission";
+import { requireBudgieContributor } from "@/server/utils/require-budgie-contributor";
 
 export const costRouter = createTRPCRouter({
   listForMonth: protectedProcedure
     .input(z.object({ monthId: z.string(), budgieId: z.string() }))
     .query(async ({ ctx, input }) => {
+      await requireBudgieContributor(ctx.services, {
+        budgieId: input.budgieId,
+        userId: ctx.auth.userId,
+      });
+
       const month = await ctx.services.month.getById(input.monthId);
-      if (!month) throw new TRPCError({ code: "NOT_FOUND" });
+      if (!month || month.budgieId !== input.budgieId)
+        throw new TRPCError({ code: "NOT_FOUND" });
 
       return ctx.services.cost.listForMonth(input.monthId);
     }),
@@ -30,6 +37,10 @@ export const costRouter = createTRPCRouter({
         permissions: ["EDIT_COST_AMOUNTS"],
       });
 
+      const cost = await ctx.services.cost.getById(input.costId);
+      if (!cost || cost.month.budgieId !== input.budgieId)
+        throw new TRPCError({ code: "NOT_FOUND" });
+
       return ctx.services.cost.updateAmount(input.costId, input.amount);
     }),
 
@@ -47,6 +58,10 @@ export const costRouter = createTRPCRouter({
         userId: ctx.auth.userId,
         permissions: ["MANAGE_EXPENSES"],
       });
+
+      const cost = await ctx.services.cost.getById(input.costId);
+      if (!cost || cost.month.budgieId !== input.budgieId)
+        throw new TRPCError({ code: "NOT_FOUND" });
 
       return ctx.services.cost.setActive(input.costId, input.isActive);
     }),

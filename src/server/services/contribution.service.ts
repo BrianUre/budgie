@@ -4,6 +4,12 @@ import { Decimal } from "@prisma/client/runtime/library";
 export class ContributionService {
   constructor(private readonly db: PrismaClient) {}
 
+  async getById(contributionId: string) {
+    return this.db.contribution.findUnique({
+      where: { id: contributionId },
+    });
+  }
+
   async listForCost(costId: string) {
     return this.db.contribution.findMany({
       where: { costId },

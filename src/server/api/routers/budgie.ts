@@ -2,6 +2,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { currencySchema } from "@/types/currency";
+import { requireBudgieContributor } from "@/server/utils/require-budgie-contributor";
 
 export const budgieRouter = createTRPCRouter({
   list: protectedProcedure.query(async ({ ctx }) => {
@@ -21,6 +22,10 @@ export const budgieRouter = createTRPCRouter({
   getById: protectedProcedure
     .input(z.object({ id: z.string() }))
     .query(async ({ ctx, input }) => {
+      await requireBudgieContributor(ctx.services, {
+        budgieId: input.id,
+        userId: ctx.auth.userId,
+      });
       const budgie = await ctx.services.budgie.getById(input.id);
       if (!budgie) throw new TRPCError({ code: "NOT_FOUND", message: "Budgie not found" });
       return budgie;
