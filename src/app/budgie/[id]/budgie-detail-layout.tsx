@@ -43,7 +43,10 @@ export function BudgieDetailLayout({
     { budgieId: id },
     { enabled: !!id && !!budgie }
   );
-  const { data: access = NO_ACCESS } = api.contributor.myAccess.useQuery(
+  const {
+    data: access = NO_ACCESS,
+    isLoading: accessLoading,
+  } = api.contributor.myAccess.useQuery(
     { budgieId: id },
     { enabled: !!id && !!budgie }
   );
@@ -69,7 +72,9 @@ export function BudgieDetailLayout({
     return <RedirectToSignIn />;
   }
 
-  if (!isLoaded || budgieLoading || !id) {
+  // Wait for access too, so permission-gated UI never renders with
+  // NO_ACCESS first (which would also bounce admins off admin-only pages).
+  if (!isLoaded || budgieLoading || accessLoading || !id) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center p-8">
         <p className="text-muted-foreground">Loading…</p>
