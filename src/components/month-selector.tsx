@@ -1,16 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/trpc/client';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-  type CarouselApi,
-} from '@/components/ui/carousel';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Drawer,
   DrawerContent,
@@ -48,70 +40,66 @@ function MonthSelectorDesktop({
   onSelectMonth,
   canManageMonths,
 }: MonthSelectorContentProps) {
-  const [carouselApi, setCarouselApi] = useState<CarouselApi | null>(null);
+  const selectedItemRef = useRef<HTMLLIElement | null>(null);
 
+  // Keep the selected month visible when the list overflows.
   useEffect(() => {
-    if (!carouselApi || !selectedMonthId || months.length === 0) return;
-    const idx = months.findIndex((m) => m.id === selectedMonthId);
-    if (idx >= 0) carouselApi.scrollTo(idx);
-  }, [carouselApi, selectedMonthId, months]);
+    selectedItemRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [selectedMonthId, months]);
 
   return (
-    <section className='flex flex-col gap-2'>
-      <div>
-        <CardContent className="p-0">
-          <Carousel
-            opts={{ align: 'start', loop: false, watchDrag: false }}
-            setApi={setCarouselApi}
-            className="mx-12 py-2"
-          >
-            <CarouselContent className="px-4 !gap-0">
-              {months.map((month) => (
-                <CarouselItem
-                  key={month.id}
-                  className={cn(
-                    'group basis-48 overflow-visible px-2 cursor-pointer hover:text-primary-hover flex items-center justify-around hover:bg-muted/50',
-                    // selectedMonthId === month.id && 'text-primary',
-                  )}
+    <aside className="sticky top-24 flex w-52 shrink-0 flex-col gap-2 self-start">
+      {canManageMonths && (
+        <CreateNextMonthDialog
+          budgieId={budgieId}
+          onSuccess={(newMonthId) => onSelectMonth(newMonthId)}
+        />
+      )}
+      <nav aria-label="Months">
+        <ul className="flex max-h-[70vh] flex-col gap-1 overflow-y-auto pr-1">
+          {months.map((month) => {
+            const isSelected = selectedMonthId === month.id;
+            const monthLabel = formatMonth(new Date(month.date));
+            return (
+              <li
+                key={month.id}
+                ref={isSelected ? selectedItemRef : undefined}
+                className={cn(
+                  'group flex items-center rounded-md transition-colors hover:bg-muted/50',
+                  isSelected && 'bg-muted text-primary',
+                )}
+              >
+                <button
+                  type="button"
+                  aria-current={isSelected ? 'true' : undefined}
+                  className="flex flex-1 items-center gap-2 rounded-md px-3 py-2 text-left text-sm font-medium hover:text-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   onClick={() => onSelectMonth(month.id)}
                 >
-                  <span className="font-medium flex items-center gap-2">
-                    <CalendarDays
-                      className={cn(
-                        'h-4 w-4 group-hover:text-secondary-hover',
-                        selectedMonthId === month.id && 'text-secondary',
-                      )}
-                    />
-                    {formatMonth(new Date(month.date))}
-                  </span>
-                  {canManageMonths && (
-                    <DeleteMonthDialog
-                      monthId={month.id}
-                      monthLabel={formatMonth(new Date(month.date))}
-                      budgieId={budgieId}
-                      months={months}
-                      selectedMonthId={selectedMonthId}
-                      onSelectMonth={onSelectMonth}
-                      triggerClassName="invisible group-hover:visible !bg-none"
-                    />
-                  )}
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
-          </Carousel>
-        </CardContent>
-      </div>
-      <div className="flex items-center justify-center p-0">
-        {canManageMonths && (
-          <CreateNextMonthDialog
-            budgieId={budgieId}
-            onSuccess={(newMonthId) => onSelectMonth(newMonthId)}
-          />
-        )}
-      </div>
-    </section>
+                  <CalendarDays
+                    className={cn(
+                      'h-4 w-4 group-hover:text-secondary-hover',
+                      isSelected && 'text-secondary',
+                    )}
+                  />
+                  {monthLabel}
+                </button>
+                {canManageMonths && (
+                  <DeleteMonthDialog
+                    monthId={month.id}
+                    monthLabel={monthLabel}
+                    budgieId={budgieId}
+                    months={months}
+                    selectedMonthId={selectedMonthId}
+                    onSelectMonth={onSelectMonth}
+                    triggerClassName="invisible group-hover:visible group-focus-within:visible !bg-none"
+                  />
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </aside>
   );
 }
 

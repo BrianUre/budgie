@@ -18,15 +18,16 @@ export default function WithMonthLayout({
     useBudgieDetail();
 
   return (
-    <>
+    <div className="flex flex-col gap-4 sm:flex-row sm:gap-6">
       <MonthSelector
         budgieId={budgieId}
         selectedMonthId={selectedMonthId}
         onSelectMonth={setSelectedMonthId}
         canManageMonths={can("MANAGE_MONTHS")}
       />
-      <Separator />
-      {children}
-    </>
+      <Separator className="sm:hidden" />
+      <Separator orientation="vertical" className="hidden h-auto sm:block" />
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
   );
 }
