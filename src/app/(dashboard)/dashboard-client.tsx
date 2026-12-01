@@ -166,7 +166,7 @@ function BudgieCard({
             </div>
           ) : (
             <p className="text-sm text-muted-foreground">
-              No active month. Ask an admin to start this month.
+              No active month
             </p>
           )}
         </div>
